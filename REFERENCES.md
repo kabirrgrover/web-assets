@@ -32,3 +32,9 @@ AI skills that turn a one-line description into an interactive, hand-drawn isome
 | [Anatomy](https://skills.wheresryan.sh/anatomy) | Claude Code skill: an idea becomes a live isometric drawing of a machine that does it. 33-figure gallery, A4 prints, React and custom-element versions. |
 | [Anatomy Reveal](https://www.typingmind.com/skills/annnguyentt-anatomy-reveal) | Builds any physical object as a modular isometric figure, then makes a dissection page and a short product-reveal video. MIT. |
 | [Colorfigures](https://april-zhu.com/colorfigures) | Claude skill that turns an everyday object into an interactive, hand-inked isometric HTML figure. MIT. |
+
+## Style prompts
+
+| Site | What it is |
+|---|---|
+| [Sujin K prompts](https://www.sujin.tech/prompts) | Visual style prompts with live demos of each rule. The crayon cut-out one is the starting point for [off-register](skills/off-register). |

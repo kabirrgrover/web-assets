@@ -17,6 +17,14 @@ Reusable web components and UI pieces I build once and drop into future projects
 | [catalog-tree](assets/catalog-tree) | Portfolio catalog as a branching tree. Category pills fan out into a scattered thumbnail field on spring-animated curves; hover to lift, click for a blurred-backdrop lightbox. | <img src="assets/catalog-tree/demo/screenshot.png" width="320"> |
 | [rope-scroll](assets/rope-scroll) | Horizontal scroll scene where a rope draws itself as you scroll, a sloth hangs off it, and objects sharpen out of a blur. Authoring grid with click-to-copy coordinates. | <img src="assets/rope-scroll/demo/screenshot.png" width="320"> |
 
+## Skills
+
+Instructions an AI tool can follow to make something new in a set style. Each folder has the skill, a finished example and a demo.
+
+| Skill | What it is | Preview |
+|---|---|---|
+| [off-register](skills/off-register) | One-screen animated pages in a cut-paper, misaligned screen-print style. Picks colors from the subject, writes a line the picture acts out, and opens with a drawn-in intro. | <img src="skills/off-register/demo/screenshot.png" width="320"> |
+
 Sites I pull ideas from live in [REFERENCES.md](REFERENCES.md).
 
 ## Using an asset
