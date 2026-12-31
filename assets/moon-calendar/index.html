@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moon calendar</title>
+<meta name="claude:search" content="Spiral-bound moon phase calendar. Every day shows that night's moon, and a large textured moon above follows the day you point at. Turning the month bends the paper page over metal rings, showing a constellation on its coral back, while the moon runs through a time-lapse. Lists new, quarter and full moons with times. Cream paper on plum.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Onest";src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/files/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color-scheme:dark;background:#4a1942;color:#fff0dc;font:500 16px/1.4 "Onest",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{min-height:100vh;padding:clamp(24px,4vh,48px) 16px 36px}
+</style>
+</head>
+<body>
+<main><div id="cal"></div></main>
+<script src="moon-calendar.js"></script>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  window.cal = MoonCalendar.create(document.getElementById('cal'), { manual: q.has('manual') });
+}
+</script>
+</body>
+</html>
