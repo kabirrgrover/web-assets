@@ -16,6 +16,7 @@ Reusable web components and UI pieces I build once and drop into future projects
 | [emoji-nav](assets/emoji-nav) | Quiet nav links that light up while a 3D emoji springs in beside them. Hover, focus or current page, any side, any colors. Pure CSS motion. | <img src="assets/emoji-nav/demo/screenshot.png" width="320"> |
 | [catalog-tree](assets/catalog-tree) | Portfolio catalog as a branching tree. Category pills fan out into a scattered thumbnail field on spring-animated curves; hover to lift, click for a blurred-backdrop lightbox. | <img src="assets/catalog-tree/demo/screenshot.png" width="320"> |
 | [rope-scroll](assets/rope-scroll) | Horizontal scroll scene where a rope draws itself as you scroll, a sloth hangs off it, and objects sharpen out of a blur. Authoring grid with click-to-copy coordinates. | <img src="assets/rope-scroll/demo/screenshot.png" width="320"> |
+| [lantern-hero](assets/lantern-hero) | Paper lanterns strung over a lake at dusk, swaying on simulated ropes. Any element marked `data-glass` becomes liquid glass that bends the live scene behind it. | <img src="assets/lantern-hero/demo/screenshot.png" width="320"> |
 
 ## Skills
 

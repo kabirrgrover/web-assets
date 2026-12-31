@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lantern-hero demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Familjen Grotesk";src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/familjen-grotesk@5/files/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--paper:#fff6e6;--soft:rgba(255,246,230,.74);--ink:#10242b;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+body{background:#0a2028;color:var(--paper);font:500 16px/1.45 "Familjen Grotesk",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a,button{-webkit-tap-highlight-color:transparent;color:inherit;font:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--paper);outline-offset:3px;border-radius:6px}
+
+.hero{height:100vh;height:100svh;min-height:620px;display:flex;flex-direction:column;justify-content:space-between;padding:20px clamp(20px,5vw,76px) clamp(28px,6vh,60px)}
+
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:44px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.brand svg{width:20px;height:26px;overflow:visible}
+.links{display:flex;gap:6px}
+.item{position:relative}
+.item>button,.item>a{display:flex;align-items:center;gap:5px;height:44px;padding:0 12px}
+.chev{width:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .3s var(--out)}
+.open .chev{transform:rotate(180deg)}
+.menu{position:absolute;top:48px;left:-4px;width:208px;padding:8px;list-style:none;border-radius:22px;visibility:hidden}
+.menu::before{content:"";position:absolute;inset:-8px 0 auto;height:8px}
+.menu a{display:block;padding:9px 14px;border-radius:14px;text-shadow:0 1px 3px rgba(0,0,0,.45);transition:background-color .15s}
+.menu a:hover,.menu a:focus-visible{background:rgba(255,246,230,.16)}
+.menu li{opacity:0;transform:translateY(6px)}
+.open .menu{visibility:visible}
+.open .menu li{opacity:1;transform:none;transition:opacity .35s,transform .5s var(--out);transition-delay:calc(var(--i)*40ms + 80ms)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border-radius:23px;white-space:nowrap;transition:transform .3s var(--out),background-color .15s}
+.btn:active{transform:scale(.97)}
+.solid{background:var(--paper);color:var(--ink)}.solid:hover{background:#ffe6bd}
+.nav .btn{height:40px;padding:0 17px}
+.glassy{text-shadow:0 1px 3px rgba(0,0,0,.4)}.glassy:hover{background:rgba(255,246,230,.1)}
+
+.copy{display:flex;align-items:flex-end;justify-content:space-between;gap:32px 64px;pointer-events:none}
+.copy a,.copy button{pointer-events:auto}
+h1{font-size:clamp(42px,5.1vw,82px);line-height:.98;font-weight:500;letter-spacing:-.035em;text-shadow:0 2px 30px rgba(6,20,26,.5)}
+h1 span{display:block}h1 span+span{color:var(--soft)}
+.side{max-width:350px;text-shadow:0 1px 14px rgba(6,20,26,.7)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.cta .solid{text-shadow:none}
+.rise{animation:rise 1.2s var(--out) backwards;animation-delay:calc(var(--i)*110ms + .5s)}
+@keyframes rise{from{opacity:0;filter:blur(8px);transform:translateY(24px)}}
+
+.burger{display:none}
+@media(max-width:860px){
+  .burger{display:grid;place-items:center;width:44px;height:44px}
+  .burger svg{width:22px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  .nav>.btn{margin-left:auto;margin-right:8px}
+  .links{display:none;position:absolute;top:54px;right:0;width:min(280px,100%);flex-direction:column;gap:0;padding:10px;border-radius:24px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .nav.show .links{display:flex}
+  .item>button,.item>a{width:100%;justify-content:space-between}
+  .menu{position:static;display:none;width:auto;padding:0 0 6px 12px}
+  .open .menu{display:block}
+  .copy{flex-direction:column;align-items:flex-start}
+  h1{font-size:clamp(38px,11.4vw,64px)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="hero" id="hero">
+  <nav class="nav" id="nav" aria-label="Main">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 0v4M10 22v4" stroke="#fff6e6" stroke-width="1.6"/><rect x="1" y="5" width="18" height="16" rx="7.5" fill="#f08a24"/><path d="M1.6 10.2h16.8M1.6 15.8h16.8" stroke="#10242b" stroke-opacity=".45" stroke-width="1.3"/></svg>
+      Nightdesk
+    </a>
+    <div class="links" id="links">
+      <div class="item has-menu">
+        <button type="button" aria-expanded="false" aria-controls="m1">Product<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        <ul class="menu" id="m1">
+          <li style="--i:0"><a href="#">Overnight queue</a></li><li style="--i:1"><a href="#">Escalation rules</a></li>
+          <li style="--i:2"><a href="#">Morning handoff</a></li><li style="--i:3"><a href="#">Integrations</a></li>
+        </ul>
+      </div>
+      <div class="item has-menu">
+        <button type="button" aria-expanded="false" aria-controls="m2">Resources<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        <ul class="menu" id="m2">
+          <li style="--i:0"><a href="#">Runbook library</a></li><li style="--i:1"><a href="#">Docs</a></li><li style="--i:2"><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div class="item"><a href="#">Pricing</a></div>
+      <div class="item"><a href="#">Sign in</a></div>
+    </div>
+    <a class="btn solid" href="#">Start tonight</a>
+    <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 22 22" fill="none"><path d="M3 8h16M3 14h16"/></svg></button>
+  </nav>
+
+  <div class="copy">
+    <h1><span class="rise" style="--i:0">We’ll leave the lights on.</span><span class="rise" style="--i:1">You get some sleep.</span></h1>
+    <div class="side">
+      <p class="rise" style="--i:3">Nightdesk covers your support queue after hours, clears the small stuff, and only wakes you when it matters.</p>
+      <div class="cta rise" style="--i:4">
+        <a class="btn solid" href="#">Start tonight</a>
+        <button type="button" class="btn glassy" id="lights" data-glass aria-pressed="false">Lights out</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="lantern-hero.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, nav = $('nav');
+  var small = matchMedia('(max-width:860px)');
+
+  // On desktop both menus share one pane, so it slides from one to the other.
+  // On phones the whole sheet is the pane.
+  function assign() {
+    document.querySelectorAll('.menu').forEach(function (m) { small.matches ? m.removeAttribute('data-glass') : m.setAttribute('data-glass', 'menu'); });
+    small.matches ? $('links').setAttribute('data-glass', 'menu') : $('links').removeAttribute('data-glass');
+  }
+  assign();
+  var hero = LanternHero.create($('hero'), { manual: /[?&]manual/.test(location.search) });
+  window.hero = hero;
+  small.addEventListener('change', function () { open(null); assign(); hero.refresh(); });
+
+  $('lights').onclick = function () {
+    var on = !hero.isLit(); hero.setLit(on);
+    this.textContent = on ? 'Lights out' : 'Lights on'; this.setAttribute('aria-pressed', !on);
+  };
+
+  var items = [].slice.call(document.querySelectorAll('.has-menu')), current = null, timer;
+  function open(it) {
+    clearTimeout(timer); current = it;
+    items.forEach(function (o) { o.classList.toggle('open', o === it); o.querySelector('button').setAttribute('aria-expanded', o === it); });
+  }
+  items.forEach(function (it) {
+    var btn = it.querySelector('button'), hover = function (e) { return e.pointerType === 'mouse' && !small.matches; };
+    it.addEventListener('pointerenter', function (e) { if (hover(e)) open(it); });
+    it.addEventListener('pointerleave', function (e) { if (hover(e)) { clearTimeout(timer); timer = setTimeout(open, 180, null); } });
+    btn.addEventListener('click', function (e) { var byMouse = e.detail && !small.matches && matchMedia('(hover:hover)').matches; open(!byMouse && current === it ? null : it); });
+    it.addEventListener('focusout', function (e) { if (e.relatedTarget && !it.contains(e.relatedTarget) && current === it && !small.matches) open(null); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (current) { var b = current.querySelector('button'), inside = current.contains(document.activeElement); open(null); if (inside) b.focus(); }
+    else if (nav.classList.contains('show')) { $('burger').click(); $('burger').focus(); }
+  });
+  document.addEventListener('pointerdown', function (e) { if (current && !current.contains(e.target)) open(null); });
+  $('burger').onclick = function () { this.setAttribute('aria-expanded', nav.classList.toggle('show')); };
+  document.addEventListener('click', function (e) { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
