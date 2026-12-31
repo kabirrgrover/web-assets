@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dot progress</title>
+<meta name="claude:search" content="Progress card for a multi-step deploy. Waves of small blue square dots fall from a status bar into a list of steps, widening from left to right as the work advances. Active steps shimmer, finished ones get a dashed green tick, and a failed step turns the dots red with a Try again button. Quiet grey and white look with a dark theme. Sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Geist";src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/files/geist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#f3f4f5;--ink:#0f1113;--muted:#676c72;--btn:rgba(15,17,19,.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c0d0e;--ink:#f2f3f4;--muted:#92979e;--btn:rgba(255,255,255,.09)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0d0e;--ink:#f2f3f4;--muted:#92979e;--btn:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Geist",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:40px 18px}
+#job{width:100%;margin:0 auto}
+footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+footer button{font:500 15px/1 "Geist",ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--btn);border:0;border-radius:12px;height:44px;padding:0 16px;cursor:pointer}
+footer button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+footer span{flex-basis:100%;text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <div id="job"></div>
+  <footer>
+    <button type="button" id="again">Run it again</button>
+    <button type="button" id="break">Run it with a failure</button>
+    <span>Sample deploy. Nothing is really being shipped.</span>
+  </footer>
+</main>
+<script src="dot-progress.js"></script>
+<script>
+{
+  const root = document.documentElement, box = document.getElementById('job');
+  // follow the page theme if one is set, otherwise the system
+  const theme = () => { box.classList.toggle('dp-dark', root.dataset.theme === 'dark'); box.classList.toggle('dp-auto', !root.dataset.theme); };
+  theme();
+  const job = window.job = DotProgress.create(box, {
+    name: 'atlas-web', detail: 'main', manual: /[?&]manual/.test(location.search),
+    steps: [
+      { label: 'Installing 418 packages', status: 'is preparing' },
+      { label: 'Building 31 routes', status: 'is building' },
+      { label: 'Running 212 tests', status: 'is testing' },
+      { label: 'Uploading to 14 regions', status: 'is uploading' },
+      { label: 'Switching traffic over', status: 'is going live' }
+    ]
+  });
+  new MutationObserver(() => { theme(); job.redraw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Stand-ins for real work: wait a while, reporting progress on the way
+  const work = (ms, fails) => report => new Promise((ok, no) => {
+    const t0 = performance.now(), id = setInterval(() => {
+      const p = (performance.now() - t0) / ms; report(Math.min(p, 1));
+      if (fails && fails.now && p > .55) { fails.now = false; clearInterval(id); no(new Error('fra1 stopped responding after 3 attempts')); }
+      else if (p >= 1) { clearInterval(id); ok(); }
+    }, 80);
+  });
+  const go = broken => job.run([work(3200), work(4400), work(3400), work(3600, { now: broken }), work(2400)]);
+  document.getElementById('again').onclick = () => go(false);
+  document.getElementById('break').onclick = () => go(true);
+  if (!/[?&]manual/.test(location.search)) setTimeout(go, 700, false);
+}
+</script>
+</body>
+</html>
