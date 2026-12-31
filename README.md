@@ -18,6 +18,8 @@ Reusable web components and UI pieces I build once and drop into future projects
 | [rope-scroll](assets/rope-scroll) | Horizontal scroll scene where a rope draws itself as you scroll, a sloth hangs off it, and objects sharpen out of a blur. Authoring grid with click-to-copy coordinates. | <img src="assets/rope-scroll/demo/screenshot.png" width="320"> |
 | [lantern-hero](assets/lantern-hero) | Paper lanterns strung over a lake at dusk, swaying on simulated ropes. Any element marked `data-glass` becomes liquid glass that bends the live scene behind it. | <img src="assets/lantern-hero/demo/screenshot.png" width="320"> |
 | [moon-calendar](assets/moon-calendar) | Spiral-bound calendar where every day shows its real moon. Pages bend over the rings with constellations on the back, and a big textured moon time-lapses to the day you point at. | <img src="assets/moon-calendar/demo/screenshot.png" width="320"> |
+| [second-source](assets/second-source) | Research card where the bar is how sure the agents are, not how far along. It drops and the line splits when sources disagree, and crossing one out changes the answer. | <img src="assets/second-source/demo/screenshot.png" width="320"> |
+| [pocket-widgets](assets/pocket-widgets) | Six small cards that actually work: record player, boarding pass, daily rhythm, profile menu, design huddle and share sheet. | <img src="assets/pocket-widgets/demo/screenshot.png" width="320"> |
 
 ## Skills
 

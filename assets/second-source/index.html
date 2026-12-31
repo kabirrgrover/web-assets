@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>second-source</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:22px;padding:clamp(28px,9vh,88px) 16px 40px;background:#DFE3E1;color:#16181D;font:500 15px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.011em;transition:background-color .3s,color .3s}
+body.dark{background:#101115;color:#F3F3F1}
+main{width:100%;max-width:440px;min-height:530px}
+nav{display:flex;gap:8px}
+nav button{height:44px;padding:0 18px;border:0;border-radius:14px;background:rgb(255 255 255/.6);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.dark nav button{background:#24262C}
+nav button:focus-visible{outline:2.5px solid currentColor;outline-offset:2px}
+.hint{margin:0;opacity:.7;text-align:center;min-height:21px}
+</style>
+</head>
+<body>
+<main><second-source></second-source></main>
+<p class="hint"></p>
+<nav><button id="replay">Replay</button><button id="theme">Dark</button></nav>
+
+<script src="second-source.js"></script>
+<script>
+{
+  // Real surveys, real disagreement. `trust` values are ours, for the demo.
+  const STORY = [
+    { wait: 900, status: { agent: 'gemini', text: 'looking for surveys' } },
+    { wait: 1500, add: { id: 'india', agent: 'gemini', title: 'Survey of India', year: 1955, icon: 'compass', claim: 'higher', answer: '8,848 m', finding: '8,848 m, by triangulation', trust: 0.45 }, status: { agent: 'gemini', text: 'checking newer surveys' } },
+    { wait: 1700, add: { id: 'natgeo', agent: 'gemini', title: 'National Geographic', year: 1999, icon: 'satellite', claim: 'higher', answer: '8,850 m', finding: '8,850 m, by GPS on the summit', trust: 0.5 }, status: { agent: 'codex', text: 'checking the data' } },
+    { wait: 2100, add: { id: 'china', agent: 'codex', title: 'China survey', year: 2005, icon: 'radar', claim: 'lower', answer: '8,844.43 m', finding: '8,844.43 m, a different number', trust: 0.6 }, status: { agent: 'claude', text: 'finding out why' } },
+    { wait: 2900, add: { id: 'joint', agent: 'claude', title: 'Nepal and China', year: 2020, icon: 'flag', claim: 'higher', answer: '8,848.86 m', finding: '8,848.86 m, announced together', trust: 0.85, settles: { china: 'Measured the rock, not the snow' } }, status: '' },
+  ];
+  const card = document.querySelector('second-source');
+  // Stand-in marks. Use `logo: 'path/to/logo.svg'` for real ones.
+  card.agents = {
+    gemini: { name: 'Gemini', mark: 'twins', color: '#3B7BF0' },
+    codex: { name: 'Codex', mark: 'braces' },
+    claude: { name: 'Claude', mark: 'arcs', color: '#D9673F' },
+  };
+  const hint = document.querySelector('.hint');
+  let timer = 0;
+  const play = () => {
+    clearTimeout(timer); hint.textContent = '';
+    card.start('How tall is Mount Everest?'); card.collapsed = false;
+    const next = (i) => {
+      if (i === STORY.length) { hint.textContent = 'Cross out a source and watch the answer change'; return; }
+      timer = setTimeout(() => { const step = STORY[i]; if (step.add) card.add(step.add); card.status = step.status; next(i + 1); }, STORY[i].wait);
+    };
+    next(0);
+  };
+  document.getElementById('replay').addEventListener('click', play);
+  document.getElementById('theme').addEventListener('click', (e) => {
+    const dark = document.body.classList.toggle('dark');
+    card.setAttribute('theme', dark ? 'dark' : 'light'); e.target.textContent = dark ? 'Light' : 'Dark';
+  });
+  play();
+}
+</script>
+</body>
+</html>
