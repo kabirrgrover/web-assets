@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spiral calendar</title>
+<meta name="claude:search" content="Spiral-bound calendar of monthly subscriptions. Changing month peels the paper page up and over the metal rings, and the amount due rolls to the new total. Drag the page or use the arrows, tap a payment to find it in the list, sort by date or price. White paper on a bright yellow ground. Sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Onest";src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/files/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color-scheme:light;background:#ffcb30;color:#17150f;font:500 16px/1.4 "Onest",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{min-height:100vh;padding:clamp(28px,5vh,56px) 20px 40px}
+#cal{--sc-label:#5b4a10}
+footer{max-width:400px;margin:28px auto 0;padding:0 4px;color:#5b4a10;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <div id="cal"></div>
+  <footer>Sample subscriptions. Pull the page up or down, or use the arrows.</footer>
+</main>
+<script src="spiral-calendar.js"></script>
+<script>
+{
+  // Invented services, drawn on a 36 x 36 grid
+  const svg = d => '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const items = [
+    { name: 'Paperweight', amount: 12, day: 2, icon: { bg: '#fff', fg: '#17150f', svg: svg('<path d="M11 9h10l5 5v13H11z"/><path d="M16 18h5M16 22.500h5"/>') } },
+    { name: 'Nimbus Storage', amount: 2.99, day: 6, icon: { bg: '#2f6bff', svg: svg('<path d="M12 25a5 5 0 0 1 0-10 7 7 0 0 1 13.300 2A4.200 4.200 0 0 1 24.500 25z" fill="currentColor"/>') } },
+    { name: 'Loopcast', amount: 12.99, day: 18, icon: { bg: '#12a05c', svg: svg('<path d="M9.500 15v6M15 10.500v15M20.500 13.500v9M26 16v4"/>') } },
+    { name: 'Draftboard', amount: 16, day: 21, icon: { bg: '#7a3ff2', svg: svg('<circle cx="14" cy="21.500" r="5"/><path d="M18 9.500h8.500V18H18z" fill="currentColor"/>') } },
+    { name: 'Kettle Gym', amount: 11.99, day: 24, icon: { bg: '#17150f', svg: svg('<path d="M14 15.500c-2-6 10-6 8 0"/><circle cx="18" cy="21" r="6" fill="currentColor"/>') } },
+    { name: 'Reel House', amount: 17.99, day: 28, icon: { bg: '#e8372c', svg: svg('<path d="M14 11.500v13l11-6.500z" fill="currentColor"/>') } },
+    { name: 'Homestead domain', amount: 14, day: 13, every: 'year', month: 1, icon: { bg: '#ff8a1f', svg: svg('<path d="M9.500 17.500L18 10l8.500 7.500M12.500 16v10h11V16"/>') } }
+  ];
+  // Pretend it is the 17th, so the first page always has paid and upcoming ones
+  const d = new Date();
+  window.cal = SpiralCalendar.create(document.getElementById('cal'), {
+    items, today: new Date(d.getFullYear(), d.getMonth(), 17), manual: /[?&]manual/.test(location.search)
+  });
+}
+</script>
+</body>
+</html>
