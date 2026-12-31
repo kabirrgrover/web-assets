@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pocket-widgets</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(28px,5vw,64px) 16px;background:#E4E3DE;color:#17181C;font:500 16px/1.5 Inter,system-ui,sans-serif;letter-spacing:-.011em}
+header,main{width:100%;max-width:1204px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;margin-bottom:32px}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.035em}
+p{margin:0;color:#55575F}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),380px));gap:32px;justify-content:center}
+@media(max-width:1230px){header{max-width:792px}}@media(max-width:820px){header{max-width:380px}}
+</style>
+</head>
+<body>
+<header><h1>pocket-widgets</h1><p>Six working cards. Everything here responds, with sample data.</p></header>
+<main>
+  <now-spinning></now-spinning>
+  <boarding-pass></boarding-pass>
+  <daily-rhythm></daily-rhythm>
+  <profile-menu></profile-menu>
+  <design-huddle></design-huddle>
+  <share-project></share-project>
+</main>
+<script src="pocket-widgets.js"></script>
+</body>
+</html>
