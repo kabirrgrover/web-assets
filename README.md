@@ -21,6 +21,7 @@ Reusable web components and UI pieces I build once and drop into future projects
 | [second-source](assets/second-source) | Research card where the bar is how sure the agents are, not how far along. It drops and the line splits when sources disagree, and crossing one out changes the answer. | <img src="assets/second-source/demo/screenshot.png" width="320"> |
 | [pocket-widgets](assets/pocket-widgets) | Six small cards that actually work: record player, boarding pass, daily rhythm, profile menu, design huddle and share sheet. | <img src="assets/pocket-widgets/demo/screenshot.png" width="320"> |
 | [dot-progress](assets/dot-progress) | Status card for deploys, imports and agent runs. Waves of small dots fall into the step list and widen with real progress. Red and stalled on failure, with retry. | <img src="assets/dot-progress/demo/screenshot.png" width="320"> |
+| [crew-panel](assets/crew-panel) | Small panel that pops out of a button and floats over your app. Agent pills with dot-matrix loaders, a card of subagents with progress rings, rows that unfold into choices. | <img src="assets/crew-panel/demo/screenshot.png" width="320"> |
 
 ## Skills
 

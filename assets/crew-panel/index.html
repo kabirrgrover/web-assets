@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Crew Panel</title>
+<meta name="claude:search" content="Demo of crew-panel, a small floating agent panel web component. A button in the corner pops out message bubbles, agent pills with dot-matrix loaders and live percentages, and a card of subagents with progress rings and image choices. It sits over a plain canvas with white, grey and dark backgrounds to switch between and the page blurs behind it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3f3f5;--dot:#d5d5db;--card:#fff;--ink:#1c1c1f;--mut:#6d6d76;--bar:#e3e3e8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17171a;--dot:#33343a;--card:#242529;--ink:#f3f3f5;--mut:#a3a4ad;--bar:#3a3b42}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17171a;--dot:#33343a;--card:#242529;--ink:#f3f3f5;--mut:#a3a4ad;--bar:#3a3b42}}
+:root[data-bg=white]{color-scheme:light;--bg:#fff;--dot:transparent;--card:#fff;--ink:#1c1c1f;--mut:#6d6d76;--bar:#ececf0}
+:root[data-bg=grey]{color-scheme:light;--bg:#f3f3f5;--dot:#d5d5db;--card:#fff;--ink:#1c1c1f;--mut:#6d6d76;--bar:#e3e3e8}
+:root[data-bg=dark]{color-scheme:dark;--bg:#17171a;--dot:#33343a;--card:#242529;--ink:#f3f3f5;--mut:#a3a4ad;--bar:#3a3b42}
+:root[data-bg=white] crew-panel{--cp-veil:rgb(255 255 255/.8)}
+.bgs{position:absolute;left:20px;bottom:20px;display:flex;padding:3px;border-radius:13px;background:var(--card);box-shadow:0 0 0 1px rgb(20 20 30/.08),0 6px 16px -6px rgb(20 20 30/.16)}
+.bgs button{height:38px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--mut);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}.bgs button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}.bgs button:focus-visible{outline:2px solid #1f6f5c}
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;font:15px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:radial-gradient(var(--dot) 1.1px,transparent 1.4px) 0 0/22px 22px var(--bg)}
+/* stand-in for your app */
+.node{position:absolute;border-radius:15px;padding:0 5px 5px;background:var(--card);box-shadow:0 0 0 1px rgb(20 20 30/.06),0 10px 26px -12px rgb(20 20 30/.22)}
+.node p{margin:0;padding:8px 9px 7px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+.pic{left:clamp(16px,7vw,110px);top:17vh;width:min(430px,calc(100vw - 32px))}.pic div{position:relative;aspect-ratio:16/10;border-radius:11px;overflow:hidden;background:var(--bar)}
+.im{position:absolute;inset:0;opacity:0;transition:opacity .9s}.im.v{opacity:1}
+.set{left:clamp(60px,17vw,270px);top:calc(17vh + 370px);width:236px}.set div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:5px 8px 9px}.set i{aspect-ratio:16/11;border-radius:3px;background:var(--bar);transition:opacity .5s,scale .5s}.set i.cut{opacity:.25;scale:.6}
+.wire{position:absolute;left:clamp(180px,24vw,390px);top:calc(17vh + 311px);height:59px;width:1.5px;background:var(--bar)}
+crew-panel{position:absolute!important;top:18px;right:20px;width:min(440px,calc(100vw - 32px));--cp-font:Inter,system-ui,sans-serif;--cp-max-height:calc(100dvh - 62px)}
+.re{height:40px;padding:0 14px;border-radius:13px;border:0;font:500 14.5px Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px rgb(20 20 30/.06),0 6px 16px -6px rgb(20 20 30/.16);cursor:pointer}.re:focus-visible{outline:2px solid #1f6f5c;outline-offset:2px}
+@media(max-width:700px){crew-panel{right:16px}.set,.wire{display:none}}
+</style></head><body>
+<div class="wire"></div><div class="node pic"><p>cover.png</p><div></div></div><div class="node set"><p>Slides <span id="n">18</span></p><div></div></div>
+<div class="bgs" role="group" aria-label="Background"><button type="button" data-v="white">White</button><button type="button" data-v="grey">Grey</button><button type="button" data-v="dark">Dark</button></div>
+<crew-panel id="panel" name="Relay" icon="check"><button class="re" id="replay" slot="bar" type="button">Replay</button></crew-panel>
+<script src="crew-panel.js"></script>
+<script>
+{
+/* Scripted demo. In your app, call the same methods as your agents report in. */
+const panel = document.getElementById('panel'), wait = ms => new Promise(r => setTimeout(r, ms));
+const root = document.documentElement, bgs = document.querySelectorAll('.bgs button');
+const bg = v => { root.dataset.bg = v; panel.setAttribute('theme', v === 'dark' ? 'dark' : 'light'); bgs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); };
+bgs.forEach(b => { b.onclick = () => bg(b.dataset.v); }); bg('white');
+
+const uri = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${s}</svg>`)}") center/cover`;
+const IMG = {
+ tide: uri('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#b9d6d8"/><stop offset="1" stop-color="#f3dcc0"/></linearGradient></defs><path fill="url(#a)" d="M0 0h320v200H0z"/><circle cx="228" cy="70" r="20" fill="#fff3dc"/><path fill="#5f9aa3" d="M0 98h320v102H0z"/><path fill="#83b6b8" d="M0 122q70-16 150 0t170-6v84H0z"/><path fill="#d9c3a0" d="M0 158q90-26 180-4t140-8v54H0z"/><path fill="#c4a983" d="M0 182q110-20 200-4t120-6v28H0z"/>'),
+ salt: uri('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#d9743f"/><stop offset="1" stop-color="#f5c98b"/></linearGradient></defs><path fill="url(#a)" d="M0 0h320v200H0z"/><circle cx="92" cy="88" r="28" fill="#ffe9bd"/><path fill="#a04a2c" d="m0 112 60-28 44 18 66-38 58 34 40-16 52 26v92H0z"/><path fill="#f2d9b6" d="M0 118h320v82H0z"/><path stroke="#d8ae80" stroke-width="2" fill="none" d="m0 142 80-10 70 12 90-12 80 10M-10 176l110-14 90 16 140-16M80 132l20 30M240 132l-40 46M150 144l40 34"/>'),
+ blue: uri('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#2c2f66"/><stop offset="1" stop-color="#d58fa0"/></linearGradient></defs><path fill="url(#a)" d="M0 0h320v200H0z"/><path fill="#5b4a86" d="m0 130 70-58 50 40 60-66 62 70 34-26 44 38v72H0z"/><path fill="#352f63" d="m0 158 90-40 70 34 74-46 86 48v46H0z"/><path fill="#1d1c42" d="M0 180q90-22 170-6t150-12v38H0z"/><circle cx="256" cy="38" r="11" fill="#f7e6d8"/>') };
+const AGENTS = [
+ { id: 'lead', name: 'Lead', color: '#d9702f', motion: 'rise', model: 'Opus 5.6' },
+ { id: 'copy', name: 'Copy', color: '#3f74e0', motion: 'snake', icon: 'scissors', task: 'Cut 18 slides to 10' },
+ { id: 'nums', name: 'Data', color: '#7557d6', motion: 'orbit', icon: 'chart', task: 'Match the sheet' },
+ { id: 'cover', name: 'Cover', color: '#2f9464', motion: 'rain', icon: 'image', task: 'Calm photo, no people', value: 'tide', choices: [{ id: 'tide', label: 'Low tide', image: IMG.tide }, { id: 'salt', label: 'Salt flat', image: IMG.salt }, { id: 'blue', label: 'Blue hour', image: IMG.blue }] },
+ { id: 'check', name: 'Checker', color: '#c0436b', motion: 'snake', icon: 'search', task: 'Read it as an investor' }];
+
+/* stand-in app */
+const pic = document.querySelector('.pic div'), set = document.querySelector('.set div'), CUT = [3, 5, 6, 9, 10, 13, 15, 16];
+pic.innerHTML = Object.entries(IMG).map(([k, v]) => `<span class="im" data-k="${k}" style='background:${v}'></span>`).join('');
+set.innerHTML = '<i></i>'.repeat(18);
+const cover = k => pic.querySelectorAll('.im').forEach(n => n.classList.toggle('v', n.dataset.k === k));
+const cuts = n => { CUT.forEach((c, i) => set.children[c].classList.toggle('cut', i < n)); document.getElementById('n').textContent = 18 - n; };
+
+let live = 0, crew, name = { tide: 'Low tide', salt: 'Salt flat', blue: 'Blue hour' };
+panel.addEventListener('choose', e => { cover(e.detail.value); });
+
+async function play() {
+ const me = ++live, off = () => me !== live; panel.clear(); panel.close(); cover('blue'); cuts(0);
+ await wait(1100); if (off()) return; panel.open();
+ await wait(250); if (off()) return; panel.user('Cut it to ten slides, check the numbers and find a better cover');
+ await wait(750); if (off()) return; await panel.say('On it. Lead is splitting this up.'); if (off()) return;
+ crew = panel.crew(AGENTS); const c = crew, P = { lead: 0, copy: 0, nums: 0, cover: 0 };
+ const start = [['lead', 0], ['copy', 500], ['nums', 1100], ['cover', 1600]], t0 = performance.now(), len = { copy: 13000, nums: 16500, cover: 15000 };
+ (async () => { while (!off()) {
+   const t = performance.now() - t0; let sum = 0;
+   for (const [id, s] of start) { if (t < s || id === 'lead') continue; const p = P[id] = Math.min(100, 100 * (1 - (1 - Math.min(1, (t - s) / len[id])) ** 1.4)); sum += p;
+    if (c.get(id).state === 'done') continue;
+    const k = Math.floor(p * .4);
+    c.set(id, { pct: p, ...(id === 'copy' ? { status: p < 100 ? 'Merging slides that repeat' : 'Eight slides cut', count: `${18 - Math.floor(p * .08)} left` } : id === 'nums' ? { status: p < 100 ? 'Checking against the sheet' : 'Two figures fixed', count: `${k} of 40` } : { status: p < 100 ? 'Seeing how it feels on your deck' : 'Set as the cover', count: p < 100 ? `${Math.floor(p * .24)} of 24` : '' }) });
+    if (id === 'copy') cuts(Math.floor(p * .08)); }
+   c.set('lead', { pct: Math.min(90, 6 + sum / 3.6) });
+   if (sum >= 300) break; await wait(160); } })();
+ await wait(2300); if (off()) return; cover(c.get('cover').value);
+ const note = await panel.say('I’ll show each piece as it comes back, and only stop you if one needs a call.', { name: false }); if (off()) return;
+ await wait(1300); if (off()) return; await note.remove(); if (off()) return;
+ if (!panel.shadowRoot.querySelector('.card')) { c.show('lead'); await wait(1500); if (off()) return; if (!panel.shadowRoot.querySelector('.ag.sel')) c.unfold('cover'); }
+ while (P.copy + P.nums + P.cover < 300) { await wait(200); if (off()) return; }
+ for (let p = 4; p <= 100; p += 4) { c.set('check', { pct: p, status: p < 100 ? 'Reading start to finish' : 'Reads clean', count: `${Math.ceil(p / 10)} of 10` }); await wait(110); if (off()) return; }
+ c.set('lead', { pct: 100 }); await wait(600); if (off()) return; c.fold(); await wait(300); if (off()) return;
+ await panel.say(`Done. Ten slides, two figures fixed, ${name[c.get('cover').value]} on the cover.`, { name: false });
+}
+document.getElementById('replay').onclick = play; play();
+}
+</script></body></html>
